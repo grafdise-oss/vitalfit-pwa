@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitalfit-cache-v1.0.0';
+const CACHE_NAME = 'vitalfit-cache-v2.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -43,22 +43,18 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Only cache same-origin app shell & assets
+  // Network-first with offline cache fallback so updates arrive immediately while still working 100% offline
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        const fetchPromise = fetch(request)
-          .then((response) => {
-            if (response && response.status === 200) {
-              const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-            }
-            return response;
-          })
-          .catch(() => cached || caches.match('./index.html'));
-
-        return cached || fetchPromise;
-      })
+      fetch(request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
     );
   }
 });
