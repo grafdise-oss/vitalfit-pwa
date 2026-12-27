@@ -1324,6 +1324,7 @@ p {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
+  flex-shrink: 0;
   background: #0d1b2a;
 }
 
